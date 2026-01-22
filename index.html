@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3D Billiards · Premium Demo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene"></canvas>
+      <div id="ui">
+        <div class="brand">3D Billiards</div>
+        <div class="panel">
+          <div class="row">
+            <span class="label">Shot Power</span>
+            <div class="bar"><div id="power-fill"></div></div>
+          </div>
+          <div id="status" class="status">Ready</div>
+          <div id="ball-count" class="status"></div>
+          <div class="hint">
+            Drag from the cue ball to aim and set power, release to shoot. Use
+            the mouse wheel to zoom and right click to orbit.
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
