@@ -6,9 +6,11 @@ const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: true,
   alpha: true,
+  powerPreference: "default",
+  failIfMajorPerformanceCaveat: false,
 });
 
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -50,7 +52,7 @@ scene.add(hemiLight);
 const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
 keyLight.position.set(2.4, 3.6, 1.2);
 keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.mapSize.set(1024, 1024);
 keyLight.shadow.camera.near = 0.5;
 keyLight.shadow.camera.far = 12;
 keyLight.shadow.camera.left = -4;
@@ -736,8 +738,17 @@ window.addEventListener("resize", () => {
 });
 
 const clock = new THREE.Clock();
+let animationFrameId = 0;
+
+function isPageVisible() {
+  return document.visibilityState === "visible";
+}
 
 function animate() {
+  animationFrameId = 0;
+  if (!isPageVisible()) {
+    return;
+  }
   const deltaTime = Math.min(clock.getDelta(), 0.033);
   updatePhysics(deltaTime);
   updateUI();
@@ -745,8 +756,38 @@ function animate() {
     controls.update();
   }
   renderer.render(scene, camera);
-  requestAnimationFrame(animate);
+  animationFrameId = requestAnimationFrame(animate);
 }
 
+function resumeLoop() {
+  if (!animationFrameId && isPageVisible()) {
+    clock.getDelta();
+    animationFrameId = requestAnimationFrame(animate);
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (isPageVisible()) {
+    resumeLoop();
+    return;
+  }
+  if (animationFrameId) {
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = 0;
+  }
+});
+
+renderer.domElement.addEventListener("webglcontextlost", (event) => {
+  event.preventDefault();
+  if (animationFrameId) {
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = 0;
+  }
+});
+
+renderer.domElement.addEventListener("webglcontextrestored", () => {
+  resumeLoop();
+});
+
 updateUI();
-animate();
+resumeLoop();

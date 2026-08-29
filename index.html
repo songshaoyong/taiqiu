@@ -9,7 +9,7 @@
   <body>
     <div id="app">
       <canvas id="scene"></canvas>
-      <div id="ui">
+      <div id="ui" hidden>
         <div class="brand">3D Billiards</div>
         <div class="panel">
           <div class="row">
@@ -24,7 +24,49 @@
           </div>
         </div>
       </div>
+      <div id="start-overlay">
+        <div class="start-card">
+          <div class="brand">3D Billiards</div>
+          <p class="start-copy">点击开始后再加载 3D 引擎，避免访达预览时把系统拖死。</p>
+          <button id="start-btn" type="button">开始游戏</button>
+        </div>
+      </div>
     </div>
-    <script type="module" src="main.js"></script>
+    <script type="module">
+      const overlay = document.getElementById("start-overlay");
+      const startBtn = document.getElementById("start-btn");
+      const ui = document.getElementById("ui");
+
+      function isFinderPreviewShell() {
+        if (document.hidden) {
+          return true;
+        }
+        if (window.innerWidth < 160 || window.innerHeight < 160) {
+          return true;
+        }
+        try {
+          if (window.top !== window) {
+            return true;
+          }
+        } catch {
+          return true;
+        }
+        return false;
+      }
+
+      async function startGame() {
+        startBtn.disabled = true;
+        startBtn.textContent = "加载中…";
+        await import("./main.js");
+        overlay.remove();
+        ui.hidden = false;
+      }
+
+      if (isFinderPreviewShell()) {
+        startBtn.hidden = true;
+      } else {
+        startBtn.addEventListener("click", startGame, { once: true });
+      }
+    </script>
   </body>
 </html>
