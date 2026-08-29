@@ -9,7 +9,10 @@ assert.equal(
   false,
   "index.html must not statically load main.js (Finder Quick Look would start WebGL)"
 );
-assert.match(html, /import\("\.\/main\.js"\)/);
+assert.match(html, /type="importmap"/);
+assert.match(html, /unpkg.com\/three@0\.185\.1/);
+assert.match(main, /from "three"/);
+assert.match(main, /from "three\/addons\/controls\/OrbitControls\.js"/);
 assert.match(html, /isFinderPreviewShell/);
 assert.match(html, /id="start-btn"/);
 assert.match(main, /visibilitychange/);

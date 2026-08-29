@@ -1,5 +1,5 @@
-import * as THREE from "https://unpkg.com/three@latest/build/three.module.js";
-import { OrbitControls } from "https://unpkg.com/three@latest/examples/jsm/controls/OrbitControls.js";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 const canvas = document.getElementById("scene");
 const renderer = new THREE.WebGLRenderer({

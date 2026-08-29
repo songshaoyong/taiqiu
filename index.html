@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>3D Billiards · Premium Demo</title>
     <link rel="stylesheet" href="styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.185.1/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.185.1/examples/jsm/"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="app">
@@ -38,9 +46,6 @@
       const ui = document.getElementById("ui");
 
       function isFinderPreviewShell() {
-        if (document.hidden) {
-          return true;
-        }
         if (window.innerWidth < 160 || window.innerHeight < 160) {
           return true;
         }
@@ -57,9 +62,15 @@
       async function startGame() {
         startBtn.disabled = true;
         startBtn.textContent = "加载中…";
-        await import("./main.js");
-        overlay.remove();
-        ui.hidden = false;
+        try {
+          await import("./main.js");
+          overlay.remove();
+          ui.hidden = false;
+        } catch (error) {
+          console.error(error);
+          startBtn.disabled = false;
+          startBtn.textContent = "重试";
+        }
       }
 
       if (isFinderPreviewShell()) {
